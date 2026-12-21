@@ -58,6 +58,7 @@
     // === 全局状态与本地存档 ===
     let gameState = 'MENU'; 
     let playerData = JSON.parse(localStorage.getItem('spaceGameSave')) || { coins: 0, weaponLevel: 1 };
+        playerData.bestScore = playerData.bestScore || 0;
 
     // === 关卡数据配置 ===
     const campaignData = [
@@ -368,7 +369,8 @@
     function gameOver() {
         isPlaying = false; gameState = 'GAMEOVER'; clearInterval(shootInterval);
         let earned = Math.floor(score / 2) + 10; 
-        playerData.coins += earned;
+                playerData.coins += earned;
+        if (score > playerData.bestScore) playerData.bestScore = score;
         localStorage.setItem('spaceGameSave', JSON.stringify(playerData));
         
         document.getElementById('final-score').innerText = score;
