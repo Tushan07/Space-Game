@@ -15,3 +15,7 @@
 
 ## 许可证
 本项目遵循 MIT 开源协议。
+
+- v1.2.0：手势移动修复、捏合满能量超载、护盾/能量道具掉落。
+- 在线验收：https://tushan07.github.io/Space-Game/
+- 回归测试：https://tushan07.github.io/Space-Game/test-runner.html
