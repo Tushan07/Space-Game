@@ -67,13 +67,15 @@
       minTrackingConfidence: 0.6
     });
     hands.onResults((results) => {
-      const lm = results.multiHandLandmarks && results.multiHandLandmarks[0];
+           const lm = results.multiHandLandmarks && results.multiHandLandmarks[0];
       if (!lm) {
         releaseAll();
         drawHand(null);
+        window.__gestureState = { active: false };
         statusEl.textContent = '未检测到手';
         return;
       }
+      window.__gestureState = { active: true, x: 1 - lm[9].x };
       const x = lm[9].x;
       const pinch = Math.hypot(lm[4].x - lm[8].x, lm[4].y - lm[8].y);
       const left = x < 0.42;
@@ -98,6 +100,7 @@
   function stop() {
     running = false;
     releaseAll();
+        window.__gestureState = { active: false };
     if (camera && camera.stop) camera.stop();
     toggleBtn.textContent = '启用手势控制';
     statusEl.textContent = '手势控制已停止';
