@@ -85,7 +85,13 @@
     canvas.addEventListener('touchmove', handleInput);
     canvas.addEventListener('mousedown', handleInput);
     canvas.addEventListener('mousemove', (e) => { if (e.buttons === 1) handleInput(e); });
-    window.addEventListener('keydown', (e) => { if (e.code === 'Space') triggerNova(); });
+        window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') triggerNova();
+        if (!(window.__gestureState && window.__gestureState.active)) {
+            if (e.code === 'ArrowLeft') touchX = Math.max(20, touchX - 40);
+            if (e.code === 'ArrowRight') touchX = Math.min(w - 20, touchX + 40);
+        }
+    });
     canvas.addEventListener('click', () => { if(energy >= 100) triggerNova(); });
 
     function handleInput(e) { if (e.touches) touchX = e.touches[0].clientX; else touchX = e.clientX; }
@@ -295,6 +301,9 @@
         ctx.fillStyle = '#fff';
         for(let i=0; i<30; i++) ctx.fillRect(Math.random()*w, Math.random()*h, 1, 3);
 
+                if (window.__gestureState && window.__gestureState.active) {
+            touchX = window.__gestureState.x * w;
+        }
         player.x += (touchX - player.x) * 0.2;
         player.x = Math.max(20, Math.min(w - 20, player.x));
         drawPlayer();
