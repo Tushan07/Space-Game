@@ -3,6 +3,9 @@
 - 仓库：https://github.com/Tushan07/Space-Game
 - 终期封包：Release v1.0.0（`1839cd0`）
 - 增量版本：v1.1.0（物理世界输入 + 证据归档）
+- v1.2.0：手势移动修复、捏合满能量超载、护盾/能量道具掉落。
+- 在线验收：https://tushan07.github.io/Space-Game/
+- 回归测试：https://tushan07.github.io/Space-Game/test-runner.html
 
 ## 微实验与证据映射
 
