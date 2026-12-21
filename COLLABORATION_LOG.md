@@ -39,3 +39,12 @@
 | 人类审查 | 采纳独立输入层模块；拒绝把手势逻辑写进核心循环，避免破坏模块边界与回归基线。 | `AGENTS.md` 约束条目 |
 | 差异测试 | `test.js` 两项回归仍通过；键盘输入仍可用。 | `test-runner.html`、`evidence/test-output.txt` |
 | 决策归档 | 作为独立模块接入 `index.html`，保留键盘回退，随 v1.1.0 交付。 | commit 历史与 Release v1.1.0 |
+## 决策4：v1.2 手势联动修复与道具启用
+
+| 阶段 | 内容 | 可核验落点 |
+|---|---|---|
+| 意图声明 | 让手势真正控制飞船，并启用已有护盾/能量道具，不改碰撞判定公式。 | Issue【填你新建的Issue编号】 |
+| 方案设计 | 手势模块输出连续X坐标，游戏读取；复用已有 powerups 与 player.shield 逻辑。 | `gesture-input.js`、`index.html` |
+| 人类审查 | 采纳最小钩子接入；拒绝把掉落/护盾判断塞进碰撞判定公式，拒绝引入第三方库。 | 本次 commit |
+| 差异测试 | 原 test.js 两项仍通过；在线验证手势移动、捏合超载、护盾抵挡。 | `test-runner.html`、`evidence/gesture-demo.png` |
+| 决策归档 | 作为 v1.2.0 增量发布，核心碰撞逻辑未变。 | Release v1.2.0 |
