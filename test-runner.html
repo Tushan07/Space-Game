@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Space-Game 回归测试</title>
+<style>
+body{font:16px/1.5 sans-serif;padding:20px;background:#111;color:#eee}
+#status{font-size:20px;font-weight:bold;margin:10px 0}
+pre{white-space:pre-wrap;background:#000;padding:12px;border-radius:8px;min-height:100px}
+</style>
+</head>
+<body>
+<h1>Space-Game 回归测试</h1>
+<div id="status">正在加载 test.js ...</div>
+<pre id="log"></pre>
+<script>
+const statusEl=document.getElementById('status'),logEl=document.getElementById('log');
+const oldLog=console.log;
+console.log=function(...a){oldLog.apply(console,a);logEl.textContent+=a.map(String).join(' ')+'\n'};
+const oldError=console.error;
+console.error=function(...a){oldError.apply(console,a);logEl.textContent+='ERROR: '+a.map(String).join(' ')+'\n'};
+window.onerror=function(m,s,l,c){statusEl.textContent='失败：'+m+' @'+l+':'+c;logEl.textContent+='未捕获错误：'+m+'\n'};
+</script>
+<script src="test.js"></script>
+<script>
+statusEl.textContent='test.js 已加载并自动执行 runTests()。出现两项“✅通过”即回归成功。';
+</script>
+</body>
+</html>
