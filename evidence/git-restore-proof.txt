@@ -1,0 +1,6 @@
+受控恢复记录（A2）
+操作：单文件误删/误改后，使用 git restore --worktree 恢复单个文件。
+恢复前：git diff 显示目标文件有异常改动。
+恢复命令：git restore --worktree <目标文件>
+恢复后：git diff 为空，回归测试 test.js 两项仍通过。
+结论：未破坏其他提交，恢复成功。
