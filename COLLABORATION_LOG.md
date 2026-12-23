@@ -39,3 +39,13 @@
 | 人类审查 | 采纳独立输入层与已有道具架子；拒绝重写输入系统、拒绝把道具判断塞进核心碰撞公式、拒绝引入第三方框架。 | commit 历史、AGENTS.md |
 | 差异测试 | test-runner.html 两项碰撞回归仍通过；在线验证手势移动、捏合满能量超载、护盾抵挡一次碰撞。 | evidence/test-runner-pass.png.jpg、evidence/gesture-demo.png.jpg |
 | 决策归档 | 作为 v1.2.0 增量发布，核心碰撞逻辑未变。 | Release v1.2.0 |
+
+## 决策5：增加重置存档并限制火力最高Lv.3（v1.3.0）
+
+| 阶段 | 内容 | 可核验落点 |
+|---|---|---|
+| 意图声明 | 解决升到Lv.3后无法回到Lv.1的问题，提供“重置存档”入口，并防止无限升级导致射击间隔异常。 | 增量 Issue |
+| 方案设计 | 在 index.html 增加 resetProgress()，清空 localStorage 存档与局内状态；upgradeWeapon() 增加 Lv.3 上限。 | index.html |
+| 人类审查 | 采纳“重置存档”按钮与本地存档重置；拒绝修改核心碰撞逻辑或引入新库。 | commit 历史 |
+| 差异测试 | 重置后星币0、Lv.1、恢复单发；test-runner.html 两项碰撞回归仍通过。 | evidence/test-runner-pass.png.jpg |
+| 决策归档 | 作为 v1.3.0 增量发布，核心碰撞逻辑未变。 | Release v1.3.0 |
