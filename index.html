@@ -17,11 +17,13 @@
     .btn-easy { background: #2ed573; box-shadow: 0 0 15px #2ed573; }
     .btn-hard { background: #ff4757; box-shadow: 0 0 15px #ff4757; }
     .btn-upgrade { background: #feca57; color: #000; box-shadow: 0 0 15px #feca57; }
+    .btn-reset { background: #576574; box-shadow: 0 0 15px #576574; }
+
     @media (max-width: 600px) {
-  #main-menu { padding: 20px !important; width: 78vw; max-width: 320px; box-sizing: border-box; }
-  #main-menu h1 { font-size: 28px !important; }
-  .btn { padding: 10px 16px !important; font-size: 15px !important; width: 100%; }
-}
+      #main-menu { padding: 20px !important; width: 78vw; max-width: 320px; box-sizing: border-box; }
+      #main-menu h1 { font-size: 28px !important; }
+      .btn { padding: 10px 16px !important; font-size: 15px !important; width: 100%; }
+    }
 </style>
 </head>
 <body>
@@ -39,6 +41,7 @@
         <button class="btn btn-easy" onclick="startGame('endless')">无尽模式 (极速射爆)</button>
         <button class="btn btn-hard" onclick="startGame('campaign')">闯关模式 (剧情战役)</button>
         <button class="btn btn-upgrade" onclick="upgradeWeapon()">升级火力 (消耗星币)</button>
+        <button class="btn btn-reset" onclick="resetProgress()">重置存档</button>
     </div>
     <p style="color: #aaa; font-size: 14px; margin-top: 15px; margin-bottom: 0;">当前火力等级: Lv.<span id="weapon-level-display">1</span></p>
 </div>
@@ -62,8 +65,10 @@
 <script>
     // === 全局状态与本地存档 ===
     let gameState = 'MENU'; 
-    let playerData = JSON.parse(localStorage.getItem('spaceGameSave')) || { coins: 0, weaponLevel: 1 };
-        playerData.bestScore = playerData.bestScore || 0;
+    let playerData = JSON.parse(localStorage.getItem('spaceGameSave')) || { coins: 0, weaponLevel: 1, bestScore: 0 };
+    playerData.coins = playerData.coins || 0;
+    playerData.weaponLevel = Math.min(Math.max(playerData.weaponLevel || 1, 1), 3);
+    playerData.bestScore = playerData.bestScore || 0;
 
     // === 关卡数据配置 ===
     const campaignData = [
@@ -91,13 +96,15 @@
     canvas.addEventListener('touchmove', handleInput);
     canvas.addEventListener('mousedown', handleInput);
     canvas.addEventListener('mousemove', (e) => { if (e.buttons === 1) handleInput(e); });
-        window.addEventListener('keydown', (e) => {
+
+    window.addEventListener('keydown', (e) => {
         if (e.code === 'Space') triggerNova();
         if (!(window.__gestureState && window.__gestureState.active)) {
             if (e.code === 'ArrowLeft') touchX = Math.max(20, touchX - 40);
             if (e.code === 'ArrowRight') touchX = Math.min(w - 20, touchX + 40);
         }
     });
+
     canvas.addEventListener('click', () => { if(energy >= 100) triggerNova(); });
 
     function handleInput(e) { if (e.touches) touchX = e.touches[0].clientX; else touchX = e.clientX; }
@@ -109,6 +116,10 @@
     }
 
     function upgradeWeapon() {
+        if (playerData.weaponLevel >= 3) {
+            alert("火力已达最高等级 Lv.3！");
+            return;
+        }
         let cost = playerData.weaponLevel * 50;
         if (playerData.coins >= cost) {
             playerData.coins -= cost;
@@ -118,12 +129,30 @@
         } else { alert("星币不足！去打陨石赚点吧！"); }
     }
 
+    function resetProgress() {
+        if (!confirm("确定要重置存档吗？星币、最高分将清零，火力回到 Lv.1。")) return;
+        playerData = { coins: 0, weaponLevel: 1, bestScore: 0 };
+        localStorage.setItem('spaceGameSave', JSON.stringify(playerData));
+        score = 0; energy = 0; combo = 0; comboTimer = 0;
+        currentCampaignLevel = 0; currentLevelKills = 0;
+        bullets = []; asteroids = []; cores = []; particles = []; powerups = [];
+        clearInterval(shootInterval);
+        isPlaying = false; gameState = 'MENU';
+        document.getElementById('game-over').style.display = 'none';
+        document.getElementById('story-overlay').style.display = 'none';
+        document.getElementById('main-menu').style.display = 'flex';
+        document.getElementById('score').innerText = '0';
+        updateEnergyUI();
+        updateMenuUI();
+    }
+
     function backToMenu() {
         gameState = 'MENU'; isPlaying = false;
+        clearInterval(shootInterval);
         document.getElementById('game-over').style.display = 'none';
         document.getElementById('main-menu').style.display = 'flex';
         updateMenuUI();
-        ctx.clearRect(0, 0, w, h); // 清空画布
+        ctx.clearRect(0, 0, w, h);
     }
 
     // === 游戏启动与剧情 ===
@@ -134,7 +163,7 @@
         
         if (mode === 'campaign') {
             currentCampaignLevel = 0;
-            score = 0; // 闯关模式重置总分
+            score = 0;
             loadLevelStory();
         } else {
             score = 0;
@@ -263,18 +292,18 @@
                     score += points;
                     document.getElementById('score').innerText = score;
 
-                                        if (combo >= 5 && combo % 5 === 0) {
+                    if (combo >= 5 && combo % 5 === 0) {
                         particles.push({ x: a.x, y: a.y, isText: true, text: `连击x${1 + Math.floor(combo/5)}`, life: 1 });
                     }
                     
                     if (currentMode === 'campaign') {
                         currentLevelKills++;
-                                                particles.push({ x: player.x, y: player.y - 45, isText: true, text: `${currentLevelKills}/${campaignData[currentCampaignLevel].targetKills}`, life: 1 });
+                        particles.push({ x: player.x, y: player.y - 45, isText: true, text: `${currentLevelKills}/${campaignData[currentCampaignLevel].targetKills}`, life: 1 });
                         if (currentLevelKills >= campaignData[currentCampaignLevel].targetKills) {
                             levelClear(); return;
                         }
                     }
-                                        if (Math.random() < 0.7) cores.push({x: a.x, y: a.y, speed: 2, size: 6});
+                    if (Math.random() < 0.7) cores.push({x: a.x, y: a.y, speed: 2, size: 6});
                     if (Math.random() < 0.12) powerups.push({x: a.x, y: a.y, speed: 2, size: 10, type: Math.random() < 0.5 ? 'shield' : 'energy'});
                     break;
                 }
@@ -283,14 +312,14 @@
 
         for (let i = cores.length - 1; i >= 0; i--) {
             let c = cores[i]; c.y += c.speed;
-                        if (Math.hypot(player.x - c.x, player.y - c.y) < player.size + c.size) {
+            if (Math.hypot(player.x - c.x, player.y - c.y) < player.size + c.size) {
                 cores.splice(i, 1); energy += 15; updateEnergyUI();
                 particles.push({ x: player.x, y: player.y - 25, isText: true, text: '+15', life: 1 });
             }
             else if (c.y > h) cores.splice(i, 1);
         }
         
-                for (let i = powerups.length - 1; i >= 0; i--) {
+        for (let i = powerups.length - 1; i >= 0; i--) {
             let p = powerups[i]; p.y += p.speed;
             if (Math.hypot(player.x - p.x, player.y - p.y) < player.size + p.size) {
                 if (p.type === 'shield') {
@@ -331,7 +360,7 @@
         ctx.fillStyle = '#fff';
         for(let i=0; i<30; i++) ctx.fillRect(Math.random()*w, Math.random()*h, 1, 3);
 
-                if (window.__gestureState && window.__gestureState.active) {
+        if (window.__gestureState && window.__gestureState.active) {
             touchX = window.__gestureState.x * w;
         }
         player.x += (touchX - player.x) * 0.2;
@@ -374,7 +403,7 @@
     function gameOver() {
         isPlaying = false; gameState = 'GAMEOVER'; clearInterval(shootInterval);
         let earned = Math.floor(score / 2) + 10; 
-                playerData.coins += earned;
+        playerData.coins += earned;
         if (score > playerData.bestScore) playerData.bestScore = score;
         localStorage.setItem('spaceGameSave', JSON.stringify(playerData));
         
