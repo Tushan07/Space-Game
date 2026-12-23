@@ -40,6 +40,89 @@
 ### 本地运行（可选，基础键盘/触摸可双击打开）
 
 - 基础体验：可直接双击 `index.html` 用键盘/触摸玩（摄像头手势需要 `localhost` 或 HTTPS 环境）。
-- 标准本地服务（推荐）：
-```bash
-python -m http.server 8000
+- 标准本地服务（推荐）：终端执行 `python -m http.server 8000`，然后打开 `http://localhost:8000/index.html`；测试打开 `http://localhost:8000/test-runner.html`。
+
+> 在线地址为 HTTPS，可直接调用摄像头；本地如遇摄像头权限问题，请使用 `localhost` 或在线地址。
+
+---
+
+## 🎮 操作说明
+
+| 操作 | 说明 |
+|---|---|
+| 移动飞船 | 鼠标/触摸横向拖动；键盘 `←` / `→`；摄像头手掌左右移动 |
+| 射击 | 自动射击，随火力等级变化 |
+| 释放全屏超载 | 能量满 100 后点击屏幕、按 `Space`，或手势捏合 |
+| 护盾/能量道具 | 击毁陨石概率掉落；金色护盾抵挡一次碰撞，橙色道具增加能量 |
+| 重置存档 | 主菜单点击“重置存档”，确认后星币、最高分清零，火力回到 Lv.1 |
+| 手势面板 | 右下角悬浮条：启用手势、`+ / –` 折叠展开、`⤢` 切换大小、拖动顶部移动 |
+
+---
+
+## 🛡️ 三不原则（Out-of-Scope）
+
+1. 不引入第三方重型框架。
+2. 不开发联机对战功能。
+3. 不加入复杂的 3D 渲染模型（Issue #1 已明确拒绝）。
+
+---
+
+## 🧭 版本演进
+
+| 版本 | 主要内容 |
+|---|---|
+| **v1.0.0** | 基础双模式、星币与火力升级、碰撞回归测试、MIT License、Release 封包 |
+| **v1.2.0** | 摄像头手势联动修复、手势面板折叠/拖拽/缩放、护盾/能量道具启用、连击/进度/拾取飘字、在线测试页与证据包 |
+| **v1.3.0** | 主菜单“重置存档”（星币/最高分归零、火力回 Lv.1）；火力上限锁定 Lv.3，防止无限升级导致射击间隔异常 |
+
+---
+
+## 🧪 课程微实验与人机协同证据总表
+
+| 课程要求 / 微实验 | 仓库证据位置 | 核验说明 |
+|---|---|---|
+| 目标、边界与三不原则 | `REQUIREMENTS.md`、`AGENTS.md`、Issue #1 | 查看验收标准、AI 约束与拒绝 3D 理由 |
+| 5 阶段人机协同证据链 | `COLLABORATION_LOG.md` | 意图声明→方案设计→人类审查→差异测试→决策归档 |
+| A1 运行、完成标准与首次交接 | `README.md`、`REQUIREMENTS.md`、`AGENTS.md` | 在线可运行、验收标准与交接说明 |
+| A2 差异审查、提交与受控恢复 | `evidence/git-restore-proof.txt`、`test.js`、commit `dcf82e9` | 查看恢复记录与回归测试提交 |
+| A3 两套方案/分支取舍 | `BRANCH_DECISION.md`、PR #2、Issue #1 | 对比 DDA、3D、手势方案取舍 |
+| 微实验：范围控制（拒绝 3D） | Issue #1、`evidence/issue-1-reject-3d.png.JPG` | Issue 已关闭，拒绝理由与截图 |
+| 微实验：分支协作（PR 合并） | PR #2、commit `183c0e8`、merge `0416e49`、`evidence/pr-2-dda-merged.png.JPG` | `feature/add-ai-dda` 合入 `main` |
+| A4 系统契约与无损交接 | `AGENTS.md`、`gesture-input.js`、`README.md` | 输入层独立、不改碰撞逻辑、保留回退 |
+| A5 范围控制、集成与回归测试 | `test.js`、`test-runner.html`、`evidence/test-runner-pass.png.jpg` | 在线一键跑回归，两项通过 |
+| A6 阶段交付与开放协作 | Release v1.0.0 / v1.2.0 / v1.3.0、在线地址、README | 在线可复现，版本封包可下载 |
+| A7 工程复盘 | `RETROSPECTIVE.md` | 对应真实 Issue/PR/commit |
+| A8 终期工程封包 | `.gitignore`、MIT License、Releases、`SUBMISSION_INDEX.md` | 仓库整洁、版本可下载、证据索引齐全 |
+| 物理世界手势输入 | `gesture-input.js`、`index.html`、`evidence/gesture-demo.png.jpg` | 在线启用手势实测；面板折叠缩放；键盘/触摸可回退 |
+| v1.3.0 重置存档与火力上限 | `index.html`、`REQUIREMENTS.md`、`COLLABORATION_LOG.md` 决策5 | 重置后星币0/Lv.1；Lv.3 封顶 |
+
+> **evidence 文件名说明**：由于手机压缩上传，部分图片实际保留为 `*.png.jpg` / `*.png.JPG` 双后缀，均能正常显示。文档路径已与仓库真实文件名完全一致。
+
+---
+
+## 📁 关键文件与交付物索引
+
+- `index.html`：游戏主页面与核心玩法
+- `gesture-input.js`：摄像头手势输入层（独立模块，不改碰撞逻辑，保留回退）
+- `test.js`：核心碰撞回归测试
+- `test-runner.html`：一键在线回归测试页
+- `AGENTS.md`：AI 协作规范、边界约束与交接说明
+- `REQUIREMENTS.md`：需求与各版本验收标准
+- `COLLABORATION_LOG.md`：5 阶段人机协同证据链
+- `BRANCH_DECISION.md`：方案与分支取舍
+- `RETROSPECTIVE.md`：工程复盘
+- `SUBMISSION_INDEX.md`：期末提交总索引
+- `evidence/`：截图与受控恢复证据
+
+### `evidence/` 实际文件清单
+- `evidence/gesture-demo.png.jpg`
+- `evidence/test-runner-pass.png.jpg`
+- `evidence/issue-1-reject-3d.png.JPG`
+- `evidence/pr-2-dda-merged.png.JPG`
+- `evidence/git-restore-proof.txt`
+
+---
+
+## 📜 许可证
+
+本项目遵循 **MIT License**。
