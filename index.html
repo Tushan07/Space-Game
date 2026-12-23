@@ -11,7 +11,12 @@
     #energy-bar-container { position: absolute; bottom: 20px; left: 10%; width: 80%; height: 15px; background: rgba(255,255,255,0.1); border: 2px solid #00d2d3; border-radius: 10px; pointer-events: none; overflow: hidden; z-index: 5;}
     #energy-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #00d2d3, #0abde3); box-shadow: 0 0 10px #00d2d3; transition: width 0.1s; }
     #energy-text { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); color: #00d2d3; font-size: 12px; font-weight: bold; pointer-events: none; opacity: 0; transition: opacity 0.3s; z-index: 5;}
-    
+
+    #boss-ui { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); width: 62%; max-width: 420px; z-index: 6; display: none; pointer-events: none; text-align: center; }
+    #boss-name { color: #ff6b81; font-size: 13px; font-weight: bold; text-shadow: 0 0 8px #ff4757; margin-bottom: 4px; }
+    #boss-bar-container { width: 100%; height: 12px; background: rgba(255,255,255,0.12); border: 1px solid #ff4757; border-radius: 8px; overflow: hidden; box-shadow: 0 0 12px rgba(255,71,87,0.6); }
+    #boss-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #ff4757, #ff6b81, #ffd700); transition: width 0.1s; }
+
     .btn { color: #fff; border: none; padding: 12px 30px; font-size: 18px; border-radius: 50px; cursor: pointer; transition: all 0.2s; margin: 5px; }
     .btn:hover { transform: scale(1.05); }
     .btn-easy { background: #2ed573; box-shadow: 0 0 15px #2ed573; }
@@ -23,12 +28,17 @@
       #main-menu { padding: 20px !important; width: 78vw; max-width: 320px; box-sizing: border-box; }
       #main-menu h1 { font-size: 28px !important; }
       .btn { padding: 10px 16px !important; font-size: 15px !important; width: 100%; }
+      #boss-ui { width: 74%; top: 42px; }
     }
 </style>
 </head>
 <body>
 <canvas id="gameCanvas"></canvas>
 <div id="ui">得分: <span id="score">0</span></div>
+<div id="boss-ui">
+    <div id="boss-name">终局首领 · 深寒核心母舰</div>
+    <div id="boss-bar-container"><div id="boss-bar"></div></div>
+</div>
 <div id="energy-text">点击屏幕释放全屏超载！</div>
 <div id="energy-bar-container"><div id="energy-bar"></div></div>
 
@@ -39,7 +49,7 @@
     
     <div style="display: flex; flex-direction: column; gap: 10px;">
         <button class="btn btn-easy" onclick="startGame('endless')">无尽模式 (极速射爆)</button>
-        <button class="btn btn-hard" onclick="startGame('campaign')">闯关模式 (剧情战役)</button>
+        <button class="btn btn-hard" onclick="startGame('campaign')">闯关模式 (剧情战役 + 终局Boss)</button>
         <button class="btn btn-upgrade" onclick="upgradeWeapon()">升级火力 (消耗星币)</button>
         <button class="btn btn-reset" onclick="resetProgress()">重置存档</button>
     </div>
@@ -74,7 +84,7 @@
     const campaignData = [
         { level: 1, planet: "阿尔法 - 岩石星", color: "#1a1a2e", targetKills: 15, story: "舰长，我们进入了布满碎石的阿尔法星域。这里的陨石虽然速度不快，但数量众多，请清理出一条航道！" },
         { level: 2, planet: "贝塔 - 赤焰星", color: "#2b0000", targetKills: 30, story: "警报！我们遭遇了赤焰星的引力风暴！这里充斥着极具攻击性的红色追踪陨石，小心你的背后！" },
-        { level: 3, planet: "伽马 - 深寒星", color: "#001a2b", targetKills: 50, story: "这里是一片死寂的深寒星域。敌方的陨石被冰层包裹，极为坚固，火力全开吧，这是最后的防线！" }
+        { level: 3, planet: "伽马 - 深寒星", color: "#001a2b", targetKills: 50, story: "这里是一片死寂的深寒星域。清理50颗冰封陨石后，敌方终局首领“深寒核心母舰”将亲自降临！" }
     ];
     let currentCampaignLevel = 0;
     let currentLevelKills = 0;
@@ -90,6 +100,11 @@
     let player = { x: w/2, y: h - 80, size: 15, weaponLevel: 1, shield: false };
     let bullets = [], asteroids = [], cores = [], particles = [], powerups = [];
     let shootInterval, screenShake = 0;
+
+    // === Boss 状态 ===
+    let boss = null;
+    let bossSpawned = false;
+    let bossShootTimer = 0;
 
     let touchX = w/2;
     canvas.addEventListener('touchstart', handleInput);
@@ -115,6 +130,27 @@
         document.getElementById('weapon-level-display').innerText = playerData.weaponLevel;
     }
 
+    function updateBossUI() {
+        const ui = document.getElementById('boss-ui');
+        const bar = document.getElementById('boss-bar');
+        if (!boss) {
+            ui.style.display = 'none';
+            return;
+        }
+        ui.style.display = 'block';
+        const pct = Math.max(0, Math.min(100, (boss.hp / boss.maxHp) * 100));
+        bar.style.width = pct + '%';
+        const phase = pct > 60 ? 1 : pct > 30 ? 2 : 3;
+        document.getElementById('boss-name').innerText = `终局首领 · 深寒核心母舰 [阶段 ${phase}/3]`;
+    }
+
+    function clearBossState() {
+        boss = null;
+        bossSpawned = false;
+        bossShootTimer = 0;
+        updateBossUI();
+    }
+
     function upgradeWeapon() {
         if (playerData.weaponLevel >= 3) {
             alert("火力已达最高等级 Lv.3！");
@@ -138,6 +174,7 @@
         bullets = []; asteroids = []; cores = []; particles = []; powerups = [];
         clearInterval(shootInterval);
         isPlaying = false; gameState = 'MENU';
+        clearBossState();
         document.getElementById('game-over').style.display = 'none';
         document.getElementById('story-overlay').style.display = 'none';
         document.getElementById('main-menu').style.display = 'flex';
@@ -149,6 +186,7 @@
     function backToMenu() {
         gameState = 'MENU'; isPlaying = false;
         clearInterval(shootInterval);
+        clearBossState();
         document.getElementById('game-over').style.display = 'none';
         document.getElementById('main-menu').style.display = 'flex';
         updateMenuUI();
@@ -176,6 +214,7 @@
         gameState = 'STORY';
         let levelConfig = campaignData[currentCampaignLevel];
         currentLevelKills = 0;
+        clearBossState();
         document.getElementById('story-title').innerText = levelConfig.planet;
         document.getElementById('story-text').innerText = levelConfig.story;
         document.getElementById('story-overlay').style.display = 'flex';
@@ -195,6 +234,7 @@
         document.getElementById('score').innerText = score;
         updateEnergyUI();
         screenShake = 0;
+        clearBossState();
         clearInterval(shootInterval);
         shootInterval = setInterval(shoot, 200 - (player.weaponLevel * 10));
         if (gameLoop) cancelAnimationFrame(gameLoop);
@@ -226,6 +266,7 @@
         let trackerRate = currentMode === 'endless' ? 0.2 : (currentCampaignLevel === 1 ? 0.4 : 0.1); 
         let speedMin = 2, speedMax = 4;
 
+        if (boss) spawnRate *= 0.35;
         if (Math.random() > spawnRate) return;
         let isTracker = Math.random() < trackerRate;
         asteroids.push({ 
@@ -236,21 +277,118 @@
         });
     }
 
+    function spawnBoss() {
+        if (boss || bossSpawned) return;
+        bossSpawned = true;
+        const bossSize = Math.min(46, Math.max(34, w * 0.1));
+        boss = {
+            x: w / 2,
+            y: 120,
+            size: bossSize,
+            vx: 2.4 * (Math.random() < 0.5 ? 1 : -1),
+            maxHp: 100,
+            hp: 100,
+            phase: 1,
+            hitFlash: 0
+        };
+        bossShootTimer = 60;
+        screenShake = 15;
+        updateBossUI();
+        particles.push({ x: w / 2, y: 120, isText: true, text: '⚠ 终局首领降临', life: 1.6 });
+    }
+
+    function updateBoss() {
+        if (!boss || !isPlaying) return;
+        const ratio = boss.hp / boss.maxHp;
+        const phase = ratio > 0.6 ? 1 : ratio > 0.3 ? 2 : 3;
+        if (phase !== boss.phase) {
+            boss.phase = phase;
+            screenShake = 18;
+            particles.push({ x: boss.x, y: boss.y, isText: true, text: `首领进入阶段 ${phase}`, life: 1.3 });
+            updateBossUI();
+        }
+        const speedMul = phase === 1 ? 1 : phase === 2 ? 1.35 : 1.75;
+        boss.x += boss.vx * speedMul;
+        if (boss.x < boss.size + 15) { boss.x = boss.size + 15; boss.vx = Math.abs(boss.vx); }
+        if (boss.x > w - boss.size - 15) { boss.x = w - boss.size - 15; boss.vx = -Math.abs(boss.vx); }
+        if (boss.hitFlash > 0) boss.hitFlash--;
+
+        bossShootTimer--;
+        if (bossShootTimer <= 0) {
+            bossShootTimer = phase === 1 ? 70 : phase === 2 ? 48 : 32;
+            const count = phase === 1 ? 3 : phase === 2 ? 5 : 7;
+            const spread = phase === 1 ? 0.22 : phase === 2 ? 0.3 : 0.36;
+            for (let i = 0; i < count; i++) {
+                const offset = (i - (count - 1) / 2) * spread;
+                asteroids.push({
+                    x: boss.x + Math.cos(offset) * boss.size * 0.6,
+                    y: boss.y + boss.size * 0.6,
+                    speed: phase === 3 ? 4.2 : 3.2,
+                    size: phase === 3 ? 9 : 8,
+                    isTracker: phase >= 2 && i % 2 === 0,
+                    isBossProjectile: true,
+                    driftX: Math.sin(offset) * 2.8
+                });
+            }
+            if (phase === 3 && Math.random() < 0.45) {
+                asteroids.push({
+                    x: boss.x, y: boss.y + boss.size * 0.7,
+                    speed: 2.4, size: 16, isTracker: true,
+                    isBossProjectile: true, driftX: 0
+                });
+            }
+        }
+    }
+
+    function defeatBoss() {
+        if (!boss) return;
+        const bx = boss.x, by = boss.y;
+        boss = null;
+        bossSpawned = true;
+        screenShake = 28;
+        for (let i = 0; i < 70; i++) {
+            particles.push({
+                x: bx, y: by,
+                vx: (Math.random() - 0.5) * 22,
+                vy: (Math.random() - 0.5) * 22,
+                life: 1,
+                color: i % 2 === 0 ? '#00d2d3' : '#ffd700'
+            });
+        }
+        particles.push({ x: w / 2, y: h / 2 - 20, isText: true, text: '终局首领已击破！', life: 2 });
+        playerData.coins += 150;
+        localStorage.setItem('spaceGameSave', JSON.stringify(playerData));
+        updateBossUI();
+        setTimeout(() => { if (isPlaying) levelClear(); }, 700);
+    }
+
     function triggerNova() {
         if (energy < 100 || !isPlaying) return;
         energy = 0; updateEnergyUI(); screenShake = 20;
         for(let i=0; i<50; i++) particles.push({ x: player.x, y: player.y, vx: (Math.random()-0.5)*20, vy: (Math.random()-0.5)*20, life: 1, color: '#00d2d3' });
         asteroids.forEach(a => {
-            score += a.isTracker ? 3 : 1;
+            if (!a.isBossProjectile) score += a.isTracker ? 3 : 1;
             for(let i=0; i<5; i++) particles.push({ x: a.x, y: a.y, vx: (Math.random()-0.5)*5, vy: (Math.random()-0.5)*5, life: 1, color: '#feca57' });
         });
         asteroids = [];
+        if (boss) {
+            boss.hp -= 28;
+            boss.hitFlash = 10;
+            screenShake = 26;
+            particles.push({ x: boss.x, y: boss.y, isText: true, text: '-28 首领核心', life: 1.2 });
+            if (boss.hp <= 0) {
+                defeatBoss();
+            } else {
+                updateBossUI();
+            }
+        }
         document.getElementById('score').innerText = score;
     }
 
     function levelClear() {
         isPlaying = false;
         clearInterval(shootInterval);
+        clearBossState();
         currentCampaignLevel++;
         playerData.coins += 50; 
         localStorage.setItem('spaceGameSave', JSON.stringify(playerData));
@@ -261,7 +399,7 @@
                 alert(`战区清理完毕！获得 50 星币！\n即将前往下一个星球...`);
                 loadLevelStory();
             } else {
-                alert("恭喜舰长！你已肃清了所有星域！获得最终胜利！");
+                alert("恭喜舰长！你已击破终局首领并肃清了所有星域！获得最终胜利！");
                 backToMenu();
             }
         }, 100);
@@ -277,6 +415,33 @@
         ctx.beginPath(); ctx.moveTo(player.x, player.y - 20); ctx.lineTo(player.x - 15, player.y + 15); ctx.lineTo(player.x + 15, player.y + 15); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
     }
 
+    function drawBoss() {
+        if (!boss) return;
+        const ratio = boss.hp / boss.maxHp;
+        const pulse = 1 + Math.sin(Date.now() / 120) * 0.04;
+        const r = boss.size * pulse;
+        ctx.save();
+        ctx.translate(boss.x, boss.y);
+        ctx.shadowBlur = 24;
+        ctx.shadowColor = ratio > 0.6 ? '#ff4757' : ratio > 0.3 ? '#ff9f43' : '#a29bfe';
+        ctx.fillStyle = boss.hitFlash > 0 ? '#ffffff' : (ratio > 0.6 ? '#ff4757' : ratio > 0.3 ? '#ff9f43' : '#a29bfe');
+        ctx.beginPath();
+        for (let k = 0; k < 6; k++) {
+            const ang = Math.PI / 3 * k - Math.PI / 6;
+            const px = Math.cos(ang) * r;
+            const py = Math.sin(ang) * r;
+            if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = '#050505';
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.36, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = ratio > 0.3 ? '#ffd700' : '#00d2d3';
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.18, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
+    }
+
     function checkCollisions() {
         if (comboTimer > 0) { comboTimer--; if(comboTimer === 0) combo = 0; }
         
@@ -287,6 +452,12 @@
                 let a = asteroids[j];
                 if (Math.hypot(b.x - a.x, b.y - a.y) < a.size) {
                     bullets.splice(i, 1); asteroids.splice(j, 1);
+                    if (a.isBossProjectile) {
+                        score += 1;
+                        document.getElementById('score').innerText = score;
+                        particles.push({ x: a.x, y: a.y, vx: (Math.random()-0.5)*4, vy: (Math.random()-0.5)*4, life: 0.6, color: '#ff6b81' });
+                        break;
+                    }
                     combo++; comboTimer = 60;
                     let points = (a.isTracker ? 3 : 1) * (1 + Math.floor(combo/5));
                     score += points;
@@ -296,16 +467,41 @@
                         particles.push({ x: a.x, y: a.y, isText: true, text: `连击x${1 + Math.floor(combo/5)}`, life: 1 });
                     }
                     
-                    if (currentMode === 'campaign') {
+                    if (currentMode === 'campaign' && !(currentCampaignLevel === 2 && bossSpawned)) {
                         currentLevelKills++;
                         particles.push({ x: player.x, y: player.y - 45, isText: true, text: `${currentLevelKills}/${campaignData[currentCampaignLevel].targetKills}`, life: 1 });
                         if (currentLevelKills >= campaignData[currentCampaignLevel].targetKills) {
-                            levelClear(); return;
+                            if (currentCampaignLevel === 2) {
+                                spawnBoss();
+                            } else {
+                                levelClear(); return;
+                            }
                         }
                     }
                     if (Math.random() < 0.7) cores.push({x: a.x, y: a.y, speed: 2, size: 6});
                     if (Math.random() < 0.12) powerups.push({x: a.x, y: a.y, speed: 2, size: 10, type: Math.random() < 0.5 ? 'shield' : 'energy'});
                     break;
+                }
+            }
+        }
+
+        // 子弹 vs Boss
+        if (boss) {
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                let b = bullets[i];
+                if (Math.hypot(b.x - boss.x, b.y - boss.y) < boss.size) {
+                    bullets.splice(i, 1);
+                    boss.hp -= 1;
+                    boss.hitFlash = 4;
+                    score += 2;
+                    document.getElementById('score').innerText = score;
+                    particles.push({ x: b.x, y: b.y, vx: (Math.random()-0.5)*4, vy: (Math.random()-0.5)*4, life: 0.6, color: '#ffd700' });
+                    if (boss.hp <= 0) {
+                        defeatBoss();
+                        return;
+                    } else {
+                        updateBossUI();
+                    }
                 }
             }
         }
@@ -340,8 +536,18 @@
                 if (player.shield) {
                     player.shield = false; asteroids.splice(i, 1); screenShake = 15;
                     for(let k=0; k<15; k++) particles.push({ x: player.x, y: player.y, vx: (Math.random()-0.5)*10, vy: (Math.random()-0.5)*10, life: 1, color: '#ffd700' });
-                } else { gameOver(); }
+                } else { gameOver(); return; }
             }
+        }
+
+        // 玩家 vs Boss
+        if (boss && Math.hypot(player.x - boss.x, player.y - boss.y) < boss.size + player.size) {
+            if (player.shield) {
+                player.shield = false;
+                screenShake = 15;
+                boss.x += boss.x < player.x ? -30 : 30;
+                for(let k=0; k<15; k++) particles.push({ x: player.x, y: player.y, vx: (Math.random()-0.5)*10, vy: (Math.random()-0.5)*10, life: 1, color: '#ffd700' });
+            } else { gameOver(); return; }
         }
     }
 
@@ -354,7 +560,7 @@
         }
 
         let bgColor = 'rgba(5, 5, 5, 0.4)'; 
-        if (currentMode === 'campaign') bgColor = campaignData[currentCampaignLevel].color + '88';
+        if (currentMode === 'campaign') bgColor = campaignData[Math.min(currentCampaignLevel, campaignData.length - 1)].color + '88';
         ctx.fillStyle = bgColor; ctx.fillRect(0, 0, w, h);
         
         ctx.fillStyle = '#fff';
@@ -371,12 +577,20 @@
         bullets.forEach(b => { ctx.fillRect(b.x - 2, b.y, 4, 15); });
         ctx.shadowBlur = 0;
 
-        asteroids.forEach(a => {
+        for (let i = asteroids.length - 1; i >= 0; i--) {
+            let a = asteroids[i];
             a.y += a.speed;
             if (a.isTracker) a.x += (player.x - a.x) * 0.02;
-            ctx.fillStyle = a.isTracker ? '#ff4757' : '#a4b0be';
+            if (a.driftX) a.x += a.driftX;
+            if (a.y > h + 60 || a.x < -80 || a.x > w + 80) {
+                asteroids.splice(i, 1);
+                continue;
+            }
+            ctx.fillStyle = a.isBossProjectile ? '#ff6b81' : (a.isTracker ? '#ff4757' : '#a4b0be');
             ctx.beginPath(); ctx.arc(a.x, a.y, a.size, 0, Math.PI*2); ctx.fill();
-        });
+        }
+
+        drawBoss();
 
         ctx.fillStyle = '#00d2d3'; ctx.shadowBlur = 10; ctx.shadowColor = '#00d2d3';
         cores.forEach(c => { ctx.beginPath(); ctx.arc(c.x, c.y, c.size, 0, Math.PI*2); ctx.fill(); });
@@ -394,6 +608,7 @@
             if(p.life <= 0) particles.splice(i, 1);
         }
 
+        updateBoss();
         spawnAsteroid();
         checkCollisions();
         ctx.restore();
@@ -402,6 +617,7 @@
 
     function gameOver() {
         isPlaying = false; gameState = 'GAMEOVER'; clearInterval(shootInterval);
+        clearBossState();
         let earned = Math.floor(score / 2) + 10; 
         playerData.coins += earned;
         if (score > playerData.bestScore) playerData.bestScore = score;
@@ -420,6 +636,7 @@
 
     // 初始化菜单
     updateMenuUI();
+    updateBossUI();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
