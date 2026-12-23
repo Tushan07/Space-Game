@@ -6,7 +6,7 @@
 |---|---|---|
 | 意图声明 | 评估是否引入3D渲染。接受标准：不得破坏核心回归测试稳定性，不得突破包体与性能边界。 | Issue #1 |
 | 方案设计 | 收到“加入3D渲染效果”的提议。 | https://github.com/Tushan07/Space-Game/issues/1 |
-| 人类审查 | 拒绝。理由：3D渲染引擎会导致包体积过大、性能下降，严重超出当前工程边界，优先保证核心回归测试稳定性。 | Issue #1 已关闭（Done） |
+| 人类审查 | 拒绝。理由：3D渲染引擎会导致包体积过大、性能下降，严重超出当前工程边界，优先保证核心回归测试稳定性。 | Issue #1 已关闭（Done），截图 evidence/issue-1-reject-3d.png.JPG |
 | 差异测试 | 未合入3D代码，维持现有2D核心与回归测试基线。 | test.js（dcf82e9）两项测试通过 |
 | 决策归档 | Issue #1 关闭，明确剔除3D范围。 | Issue #1 |
 
@@ -16,7 +16,7 @@
 |---|---|---|
 | 意图声明 | 新增AI动态难度设计说明，要求本地验证且不影响现有测试。 | https://github.com/Tushan07/Space-Game/pull/2 |
 | 方案设计 | 在 feature/add-ai-dda 分支提交DDA引擎集成指南。 | commit 183c0e8 |
-| 人类审查 | 审查确认仅新增设计与集成说明，不改碰撞检测核心逻辑，符合 AGENTS.md，准备合并。 | PR #2 评论 |
+| 人类审查 | 审查确认仅新增设计与集成说明，不改碰撞检测核心逻辑，符合 AGENTS.md，准备合并。 | PR #2 评论，截图 evidence/pr-2-dda-merged.png.JPG |
 | 差异测试 | 本地验证通过，不影响现有测试。 | test.js（dcf82e9）两项测试通过 |
 | 决策归档 | 合入 main（0416e49），删除功能分支，发布 v1.0.0（1839cd0）。 | PR #2、Release v1.0.0 |
 
@@ -37,5 +37,5 @@
 | 意图声明 | 不改核心碰撞逻辑，用摄像头手势驱动飞船并保留键盘/触摸回退；启用手势面板折叠缩放；启用已有护盾/能量道具。 | 增量 Issue、REQUIREMENTS.md |
 | 方案设计 | 独立 gesture-input.js 用 MediaPipe Hands 输出连续X坐标与捏合状态；游戏读取 window.__gestureState；复用已有 powerups 与 player.shield。 | gesture-input.js、index.html |
 | 人类审查 | 采纳独立输入层与已有道具架子；拒绝重写输入系统、拒绝把道具判断塞进核心碰撞公式、拒绝引入第三方框架。 | commit 历史、AGENTS.md |
-| 差异测试 | test-runner.html 两项碰撞回归仍通过；在线验证手势移动、捏合满能量超载、护盾抵挡一次碰撞。 | evidence/test-runner-pass.png、evidence/gesture-demo.png |
+| 差异测试 | test-runner.html 两项碰撞回归仍通过；在线验证手势移动、捏合满能量超载、护盾抵挡一次碰撞。 | evidence/test-runner-pass.png.jpg、evidence/gesture-demo.png.jpg |
 | 决策归档 | 作为 v1.2.0 增量发布，核心碰撞逻辑未变。 | Release v1.2.0 |
