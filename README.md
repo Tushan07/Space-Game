@@ -33,7 +33,7 @@
 - 范围拒绝：Issue #1
 - 分支合并：PR #2
 - 回归测试入口：test-runner.html
-- 测试截图：evidence/test-runner-pass.png
+- 测试截图：evidence/test-runner-pass.png.jpg
 - 受控恢复记录：evidence/git-restore-proof.txt
 - 工程复盘：RETROSPECTIVE.md
 - 发布封包：Release v1.0.0、v1.2.0
