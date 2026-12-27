@@ -98,6 +98,9 @@
 | 物理世界手势输入 | `gesture-input.js`、`index.html`、`evidence/gesture-demo.png.jpg` | 在线启用手势实测；面板折叠缩放；键盘/触摸可回退 |
 | v1.3.0 重置存档与火力上限 | `index.html`、`REQUIREMENTS.md`、`COLLABORATION_LOG.md` 决策5 | 重置后星币0/Lv.1；Lv.3 封顶 |
 | v1.4.0 终局Boss战 | `index.html`、`REQUIREMENTS.md`、`COLLABORATION_LOG.md` 决策6 | 第3关满50触发；三阶段；Nova伤害；核心碰撞与回归测试不变 |
+| A1/A6 同伴盲测复现 | Issue #8（同伴反馈） | 同伴真实设备试玩并复现两项回归测试，已回复处理并关闭 |
+| A3 被拒绝分支对比 | feature/plan-3d-rejected、PR #7、PROPOSAL_3D.md | 3D方案分支试验后拒绝合并，保留分支与PR证据 |
+| A4 无损交接验证 | `HANDOFF_VERIFICATION.md`、`AGENTS.md` | 仅凭文档5分钟接手运行与复现测试的检查清单 |
 
 > **evidence 文件名说明**：由于手机压缩上传，部分图片实际保留为 `*.png.jpg` / `*.png.JPG` 双后缀，均能正常显示。文档路径已与仓库真实文件名完全一致。
 
