@@ -59,3 +59,24 @@
 | 人类审查 | 采纳单机Boss增量；拒绝联机与3D（违反三不原则并威胁回归基线与静态部署）；拒绝修改 `checkCollision` 公式。 | 增量 Issue、`AGENTS.md` |
 | 差异测试 | 第3关击杀满50触发Boss；三阶段切换、Nova扣28血、击败奖励150星币并通关；原有重置存档/火力Lv.3/手势/护盾正常；`test-runner.html` 两项通过。 | 在线验证、`evidence/test-runner-pass.png.jpg` |
 | 决策归档 | 作为 v1.4.0 增量发布，核心碰撞逻辑与回归基线未变。 | Release v1.4.0 |
+
+
+## 决策7：同伴盲测复现与反馈处理（A1/A6）
+
+| 阶段 | 内容 | 可核验落点 |
+|---|---|---|
+| 意图声明 | 让同伴不依赖口头解释，按README和在线地址独立完成试玩与回归复现。 | Issue #8 |
+| 方案设计 | 提供在线游戏、在线测试页、仓库地址；同伴记录真实设备、浏览器、操作结果与建议。 | Issue #8 正文 |
+| 人类审查 | 回复处理结论：复现结果归档；建议暂不改动核心结构，保持折叠/拖动/缩放与键盘触摸回退。 | Issue #8 评论 |
+| 差异测试 | 同伴独立打开 test-runner.html 显示两项通过；记录在 Issue #8。 | Issue #8 |
+| 决策归档 | 关闭 Issue #8，并写入 SUBMISSION_INDEX.md 与 README.md 证据表。 | Issue #8 |
+
+## 决策8：3D方案双分支对比与拒绝归档（A3）
+
+| 阶段 | 内容 | 可核验落点 |
+|---|---|---|
+| 意图声明 | 对3D渲染方案做分支试验，评估包体、性能与回归风险，再决定合并或拒绝。 | Issue #1、PROPOSAL_3D.md |
+| 方案设计 | 新建 feature/plan-3d-rejected 分支，提交3D提议文档，并与 main 发起 PR 对比。 | 分支 feature/plan-3d-rejected |
+| 人类审查 | 拒绝合并：3D超出三不原则边界，包体积/性能风险高，威胁核心碰撞与回归测试稳定。 | PR #7 评论、Issue #1 |
+| 差异测试 | 3D分支不合并，main保持现有2D核心；test-runner.html 两项仍通过。 | test-runner.html |
+| 决策归档 | 关闭 PR #7、保留分支与 PROPOSAL_3D.md 作为对比证据，更新 BRANCH_DECISION.md。 | PR #7、BRANCH_DECISION.md |
