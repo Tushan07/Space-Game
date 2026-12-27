@@ -119,6 +119,8 @@
 - `RETROSPECTIVE.md`：工程复盘
 - `SUBMISSION_INDEX.md`：期末提交总索引
 - `evidence/`：截图与受控恢复证据
+- `HANDOFF_VERIFICATION.md`：A4 无损交接验证清单
+- `PROPOSAL_3D.md`：A3 被拒绝3D方案提议（位于 feature/plan-3d-rejected 分支）
 
 ### `evidence/` 实际文件清单
 - `evidence/gesture-demo.png.jpg`
