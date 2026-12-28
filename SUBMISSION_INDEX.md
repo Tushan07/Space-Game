@@ -43,3 +43,7 @@
 - evidence/issue-1-reject-3d.png.JPG
 - evidence/pr-2-dda-merged.png.JPG
 - evidence/git-restore-proof.txt
+
+## 独立微实验记录仓库
+- https://github.com/Tushan07/human-ai-programming-labs
+- 在线基线测试：https://tushan07.github.io/human-ai-programming-labs/baseline/test-runner.html
