@@ -134,3 +134,7 @@
 ## 📜 许可证
 
 本项目遵循 **MIT License**。
+
+## 独立微实验记录仓库
+- 仓库：https://github.com/Tushan07/human-ai-programming-labs
+- 独立基线测试：https://tushan07.github.io/human-ai-programming-labs/baseline/test-runner.html
